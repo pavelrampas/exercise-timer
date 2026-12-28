@@ -13,28 +13,28 @@ RewriteRule ^(.*)$ https://%1/$1 [R=301,L]
 
 # Cache-Control is set below, the Expires header is not needed
 <IfModule mod_expires.c>
-    ExpiresActive Off
+	ExpiresActive Off
 </IfModule>
 
 # gzip compression
 <IfModule mod_deflate.c>
-    AddOutputFilterByType DEFLATE text/html text/plain text/xml text/css application/x-javascript text/javascript application/javascript application/json
+	AddOutputFilterByType DEFLATE text/html text/plain text/xml text/css application/x-javascript text/javascript application/javascript application/json
 </IfModule>
 
 # Security
 <IfModule mod_headers.c>
-    Header set Cache-Control "max-age=31536000"
-    <FilesMatch "\.(htm||html|php)$">
-        Header set Cache-Control "max-age=180"
-    </FilesMatch>
+	Header set Cache-Control "max-age=31536000"
+	<FilesMatch "\.(htm|html|php)$">
+		Header set Cache-Control "max-age=180"
+	</FilesMatch>
 	<FilesMatch "\.(css|js|webmanifest|gif|jpeg|jpg|png|pdf|json|ico|icon)$">
-        Header set Cache-Control "max-age=31536000, immutable"
-    </FilesMatch>
+		Header set Cache-Control "max-age=31536000, immutable"
+	</FilesMatch>
 	<FilesMatch "\.html$">
 		Header set Content-Security-Policy "default-src 'self'; img-src 'self' data:; script-src 'self'; style-src 'self'; object-src 'self'; font-src 'self' data:; frame-ancestors 'self';"
 	</FilesMatch>
-	Header set Strict-Transport-Security "max-age=31536000" env=HTTPS
-	Header set X-Content-Type-Options nosniff
-    Header set Referrer-Policy "no-referrer"
-	Header set Permissions-Policy "geolocation=(), microphone=(), camera=(), fullscreen=(self)"
+	Header always set Strict-Transport-Security "max-age=31536000" env=HTTPS
+	Header always set X-Content-Type-Options nosniff
+	Header always set Referrer-Policy "no-referrer"
+	Header always set Permissions-Policy "geolocation=(), microphone=(), camera=(), fullscreen=(self)"
 </IfModule>
