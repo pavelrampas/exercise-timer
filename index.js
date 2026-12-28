@@ -75,9 +75,15 @@ document.getElementById('start').onclick = function clickStart(e) {
 
     reset();
 
-    data = parseTextarea(
-      localStorage.getItem(storeExercises[activeTab]).split('\n')
-    );
+    const lines = localStorage.getItem(storeExercises[activeTab]).split('\n');
+
+    const invalidLineIndex = lines.findIndex(isInvalidLine);
+    if (invalidLineIndex !== -1) {
+      actual.innerText = 'Chyba na řádku ' + (invalidLineIndex + 1);
+      return;
+    }
+
+    data = parseTextarea(lines);
 
     if (data.length === 0) {
       return;
@@ -203,6 +209,11 @@ function resetColors() {
   actual.classList.remove(colorPause);
   timer.classList.remove(colorPause);
   timer.classList.remove(colorExercise);
+}
+
+// valid line: "+" or "-", name, ";", whole number of seconds greater than 0
+function isInvalidLine(line) {
+  return line.trim() !== '' && !/^[+-][^;]+;\s*0*[1-9]\d*\s*$/.test(line);
 }
 
 function parseTextarea(data) {
