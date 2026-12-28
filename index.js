@@ -42,7 +42,7 @@ textareas.forEach(function (textarea, i) {
     textarea.style.display = 'none';
   }
   const storedExercises = loadExercises(i);
-  if (storedExercises) {
+  if (storedExercises !== null) {
     textarea.value = storedExercises;
   } else if (i === 0) {
     textarea.value =
