@@ -67,9 +67,11 @@ tabButtons.forEach(function (button, i) {
 function switchTab(i) {
   textareas[activeTab].style.display = 'none';
   tabButtons[activeTab].classList.remove('active');
+  tabButtons[activeTab].setAttribute('aria-pressed', 'false');
   activeTab = i;
   textareas[activeTab].style.display = '';
   tabButtons[activeTab].classList.add('active');
+  tabButtons[activeTab].setAttribute('aria-pressed', 'true');
 }
 
 document.getElementById('start').onclick = function clickStart(e) {

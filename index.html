@@ -10,7 +10,7 @@
   </head>
   <body>
     <div id="timer" class="timer">0</div>
-    <div id="actual" class="actual">-</div>
+    <div id="actual" class="actual" aria-live="polite">-</div>
     <div id="next" class="next">-</div>
     <br />
     <div class="content">
@@ -21,6 +21,7 @@
           name="save"
           id="save"
           class="button"
+          lang="en"
         />
         <input
           type="button"
@@ -28,6 +29,7 @@
           name="start"
           id="start"
           class="button"
+          lang="en"
         />
         <input
           type="button"
@@ -35,6 +37,7 @@
           name="pause"
           id="pause"
           class="button"
+          lang="en"
         />
         <input
           type="button"
@@ -42,6 +45,7 @@
           name="stop"
           id="stop"
           class="button"
+          lang="en"
         />
       </div>
       <br />
@@ -51,27 +55,46 @@
           value="1"
           id="tab1"
           class="button tab-btn active"
+          aria-label="Seznam cviků 1"
+          aria-pressed="true"
         />
-        <input type="button" value="2" id="tab2" class="button tab-btn" />
-        <input type="button" value="3" id="tab3" class="button tab-btn" />
+        <input
+          type="button"
+          value="2"
+          id="tab2"
+          class="button tab-btn"
+          aria-label="Seznam cviků 2"
+          aria-pressed="false"
+        />
+        <input
+          type="button"
+          value="3"
+          id="tab3"
+          class="button tab-btn"
+          aria-label="Seznam cviků 3"
+          aria-pressed="false"
+        />
       </div>
       <textarea
         rows="25"
         name="textarea1"
         id="textarea1"
         class="textarea"
+        aria-label="Cviky v seznamu 1"
       ></textarea>
       <textarea
         rows="25"
         name="textarea2"
         id="textarea2"
         class="textarea"
+        aria-label="Cviky v seznamu 2"
       ></textarea>
       <textarea
         rows="25"
         name="textarea3"
         id="textarea3"
         class="textarea"
+        aria-label="Cviky v seznamu 3"
       ></textarea>
     </div>
     <script src="/index.min.js?v=4"></script>
