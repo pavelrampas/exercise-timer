@@ -31,6 +31,7 @@ let stoptime = true;
 let pause = false;
 let sec = 0;
 let index = 0;
+let timeout = null;
 
 let wakeLock = null;
 
@@ -40,8 +41,9 @@ textareas.forEach(function (textarea, i) {
   if (i !== activeTab) {
     textarea.style.display = 'none';
   }
-  if (localStorage.getItem(storeExercises[i])) {
-    textarea.value = localStorage.getItem(storeExercises[i]);
+  const storedExercises = loadExercises(i);
+  if (storedExercises !== null) {
+    textarea.value = storedExercises;
   } else if (i === 0) {
     textarea.value =
       '-příprava;10\n' + '+kliky;30\n' + '-pauza;20\n' + '+dřepy;30\n';
@@ -51,7 +53,9 @@ textareas.forEach(function (textarea, i) {
 // onclick functions ----------------------------------------------------------
 
 document.getElementById('save').onclick = function clickSave(e) {
-  localStorage.setItem(storeExercises[activeTab], textareas[activeTab].value);
+  if (!saveExercises()) {
+    actual.innerText = 'Uložení se nezdařilo';
+  }
 };
 
 tabButtons.forEach(function (button, i) {
@@ -63,26 +67,34 @@ tabButtons.forEach(function (button, i) {
 function switchTab(i) {
   textareas[activeTab].style.display = 'none';
   tabButtons[activeTab].classList.remove('active');
+  tabButtons[activeTab].setAttribute('aria-pressed', 'false');
   activeTab = i;
   textareas[activeTab].style.display = '';
   tabButtons[activeTab].classList.add('active');
+  tabButtons[activeTab].setAttribute('aria-pressed', 'true');
 }
 
 document.getElementById('start').onclick = function clickStart(e) {
   if (stoptime === true && pause === false) {
-    localStorage.setItem(storeExercises[activeTab], textareas[activeTab].value);
+    saveExercises();
 
     reset();
 
-    data = parseTextarea(
-      localStorage.getItem(storeExercises[activeTab]).split('\n')
-    );
+    const lines = textareas[activeTab].value.split('\n');
 
-    if ('wakeLock' in navigator) {
-      wakeLockRequest();
-    } else {
-      console.log('The Wake Lock is not supported');
+    const invalidLineIndex = lines.findIndex(isInvalidLine);
+    if (invalidLineIndex !== -1) {
+      actual.innerText = 'Chyba na řádku ' + (invalidLineIndex + 1);
+      return;
     }
+
+    data = parseTextarea(lines);
+
+    if (data.length === 0) {
+      return;
+    }
+
+    wakeLockRequest();
 
     setUpAction(0);
 
@@ -97,6 +109,7 @@ document.getElementById('pause').onclick = function clickPause(e) {
   if (stoptime == false && pause === false) {
     stoptime = true;
     pause = true;
+    clearTimeout(timeout);
   } else if (stoptime === true && pause === true) {
     unPause();
   }
@@ -108,7 +121,41 @@ document.getElementById('stop').onclick = function clickStop(e) {
   wakeLockRelease();
 };
 
+// the browser releases the Wake Lock when the page is hidden
+document.addEventListener('visibilitychange', function () {
+  if (document.visibilityState === 'visible' && isStarted()) {
+    wakeLockRequest();
+  }
+});
+
 // functions ------------------------------------------------------------------
+
+// localStorage can be blocked or full
+function loadExercises(i) {
+  try {
+    return localStorage.getItem(storeExercises[i]);
+  } catch (err) {
+    console.log(err);
+    console.log('Loading exercises has failed');
+    return null;
+  }
+}
+
+function saveExercises() {
+  try {
+    localStorage.setItem(storeExercises[activeTab], textareas[activeTab].value);
+    return true;
+  } catch (err) {
+    console.log(err);
+    console.log('Saving exercises has failed');
+    return false;
+  }
+}
+
+// running or paused
+function isStarted() {
+  return stoptime === false || pause === true;
+}
 
 function unPause() {
   if (stoptime === true && pause === true) {
@@ -119,19 +166,36 @@ function unPause() {
 }
 
 async function wakeLockRequest() {
+  if (!('wakeLock' in navigator)) {
+    console.log('The Wake Lock is not supported');
+    return;
+  }
+
   try {
-    wakeLock = await navigator.wakeLock.request('screen');
+    const newWakeLock = await navigator.wakeLock.request('screen');
+    wakeLockRelease();
+    wakeLock = newWakeLock;
+
+    // stopped before the request was completed
+    if (!isStarted()) {
+      wakeLockRelease();
+    }
   } catch (err) {
     console.log(err);
     console.log('The Wake Lock request has failed');
   }
 }
 
-function wakeLockRelease() {
+async function wakeLockRelease() {
+  if (wakeLock === null) {
+    return;
+  }
+
+  const oldWakeLock = wakeLock;
+  wakeLock = null;
+
   try {
-    wakeLock.release().then(() => {
-      wakeLock = null;
-    });
+    await oldWakeLock.release();
   } catch (err) {
     console.log(err);
     console.log('The Wake Lock release has failed');
@@ -155,7 +219,7 @@ function timerCycle() {
     sec = parseInt(sec) - 1;
     timer.innerHTML = sec;
 
-    setTimeout(timerCycle, 1000);
+    timeout = setTimeout(timerCycle, 1000);
   }
 }
 
@@ -181,6 +245,7 @@ function setUpAction(newIndex) {
 }
 
 function reset() {
+  clearTimeout(timeout);
   stoptime = true;
   pause = false;
   sec = 0;
@@ -198,15 +263,24 @@ function resetColors() {
   timer.classList.remove(colorExercise);
 }
 
+// valid line: "+" or "-", name, ";", whole number of seconds greater than 0
+function isInvalidLine(line) {
+  return line.trim() !== '' && !/^[+-][^;]+;\s*0*[1-9]\d*\s*$/.test(line);
+}
+
 function parseTextarea(data) {
-  exercise = [];
+  const exercise = [];
   data.forEach(function (element) {
-    lineType = typeExercise;
+    if (element.trim() === '') {
+      return;
+    }
+
+    let lineType = typeExercise;
     if (element.charAt(0) === '-') {
       lineType = typePause;
     }
 
-    splitData = element.split(';');
+    const splitData = element.split(';');
 
     exercise.push({
       type: lineType,
