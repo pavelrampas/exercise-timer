@@ -78,6 +78,10 @@ document.getElementById('start').onclick = function clickStart(e) {
       localStorage.getItem(storeExercises[activeTab]).split('\n')
     );
 
+    if (data.length === 0) {
+      return;
+    }
+
     if ('wakeLock' in navigator) {
       wakeLockRequest();
     } else {
@@ -201,6 +205,10 @@ function resetColors() {
 function parseTextarea(data) {
   exercise = [];
   data.forEach(function (element) {
+    if (element.trim() === '') {
+      return;
+    }
+
     lineType = typeExercise;
     if (element.charAt(0) === '-') {
       lineType = typePause;
