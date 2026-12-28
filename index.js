@@ -118,13 +118,17 @@ document.getElementById('stop').onclick = function clickStop(e) {
 
 // the browser releases the Wake Lock when the page is hidden
 document.addEventListener('visibilitychange', function () {
-  const isStarted = stoptime === false || pause === true;
-  if (document.visibilityState === 'visible' && isStarted) {
+  if (document.visibilityState === 'visible' && isStarted()) {
     wakeLockRequest();
   }
 });
 
 // functions ------------------------------------------------------------------
+
+// running or paused
+function isStarted() {
+  return stoptime === false || pause === true;
+}
 
 function unPause() {
   if (stoptime === true && pause === true) {
@@ -141,18 +145,30 @@ async function wakeLockRequest() {
   }
 
   try {
-    wakeLock = await navigator.wakeLock.request('screen');
+    const newWakeLock = await navigator.wakeLock.request('screen');
+    wakeLockRelease();
+    wakeLock = newWakeLock;
+
+    // stopped before the request was completed
+    if (!isStarted()) {
+      wakeLockRelease();
+    }
   } catch (err) {
     console.log(err);
     console.log('The Wake Lock request has failed');
   }
 }
 
-function wakeLockRelease() {
+async function wakeLockRelease() {
+  if (wakeLock === null) {
+    return;
+  }
+
+  const oldWakeLock = wakeLock;
+  wakeLock = null;
+
   try {
-    wakeLock.release().then(() => {
-      wakeLock = null;
-    });
+    await oldWakeLock.release();
   } catch (err) {
     console.log(err);
     console.log('The Wake Lock release has failed');
