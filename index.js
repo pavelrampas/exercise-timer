@@ -89,11 +89,7 @@ document.getElementById('start').onclick = function clickStart(e) {
       return;
     }
 
-    if ('wakeLock' in navigator) {
-      wakeLockRequest();
-    } else {
-      console.log('The Wake Lock is not supported');
-    }
+    wakeLockRequest();
 
     setUpAction(0);
 
@@ -120,6 +116,14 @@ document.getElementById('stop').onclick = function clickStop(e) {
   wakeLockRelease();
 };
 
+// the browser releases the Wake Lock when the page is hidden
+document.addEventListener('visibilitychange', function () {
+  const isStarted = stoptime === false || pause === true;
+  if (document.visibilityState === 'visible' && isStarted) {
+    wakeLockRequest();
+  }
+});
+
 // functions ------------------------------------------------------------------
 
 function unPause() {
@@ -131,6 +135,11 @@ function unPause() {
 }
 
 async function wakeLockRequest() {
+  if (!('wakeLock' in navigator)) {
+    console.log('The Wake Lock is not supported');
+    return;
+  }
+
   try {
     wakeLock = await navigator.wakeLock.request('screen');
   } catch (err) {
