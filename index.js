@@ -41,8 +41,9 @@ textareas.forEach(function (textarea, i) {
   if (i !== activeTab) {
     textarea.style.display = 'none';
   }
-  if (localStorage.getItem(storeExercises[i])) {
-    textarea.value = localStorage.getItem(storeExercises[i]);
+  const storedExercises = loadExercises(i);
+  if (storedExercises) {
+    textarea.value = storedExercises;
   } else if (i === 0) {
     textarea.value =
       '-příprava;10\n' + '+kliky;30\n' + '-pauza;20\n' + '+dřepy;30\n';
@@ -52,7 +53,9 @@ textareas.forEach(function (textarea, i) {
 // onclick functions ----------------------------------------------------------
 
 document.getElementById('save').onclick = function clickSave(e) {
-  localStorage.setItem(storeExercises[activeTab], textareas[activeTab].value);
+  if (!saveExercises()) {
+    actual.innerText = 'Uložení se nezdařilo';
+  }
 };
 
 tabButtons.forEach(function (button, i) {
@@ -71,11 +74,11 @@ function switchTab(i) {
 
 document.getElementById('start').onclick = function clickStart(e) {
   if (stoptime === true && pause === false) {
-    localStorage.setItem(storeExercises[activeTab], textareas[activeTab].value);
+    saveExercises();
 
     reset();
 
-    const lines = localStorage.getItem(storeExercises[activeTab]).split('\n');
+    const lines = textareas[activeTab].value.split('\n');
 
     const invalidLineIndex = lines.findIndex(isInvalidLine);
     if (invalidLineIndex !== -1) {
@@ -124,6 +127,28 @@ document.addEventListener('visibilitychange', function () {
 });
 
 // functions ------------------------------------------------------------------
+
+// localStorage can be blocked or full
+function loadExercises(i) {
+  try {
+    return localStorage.getItem(storeExercises[i]);
+  } catch (err) {
+    console.log(err);
+    console.log('Loading exercises has failed');
+    return null;
+  }
+}
+
+function saveExercises() {
+  try {
+    localStorage.setItem(storeExercises[activeTab], textareas[activeTab].value);
+    return true;
+  } catch (err) {
+    console.log(err);
+    console.log('Saving exercises has failed');
+    return false;
+  }
+}
 
 // running or paused
 function isStarted() {
