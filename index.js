@@ -31,6 +31,7 @@ let stoptime = true;
 let pause = false;
 let sec = 0;
 let index = 0;
+let timeout = null;
 
 let wakeLock = null;
 
@@ -101,6 +102,7 @@ document.getElementById('pause').onclick = function clickPause(e) {
   if (stoptime == false && pause === false) {
     stoptime = true;
     pause = true;
+    clearTimeout(timeout);
   } else if (stoptime === true && pause === true) {
     unPause();
   }
@@ -159,7 +161,7 @@ function timerCycle() {
     sec = parseInt(sec) - 1;
     timer.innerHTML = sec;
 
-    setTimeout(timerCycle, 1000);
+    timeout = setTimeout(timerCycle, 1000);
   }
 }
 
@@ -185,6 +187,7 @@ function setUpAction(newIndex) {
 }
 
 function reset() {
+  clearTimeout(timeout);
   stoptime = true;
   pause = false;
   sec = 0;
