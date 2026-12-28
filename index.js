@@ -267,18 +267,18 @@ function isInvalidLine(line) {
 }
 
 function parseTextarea(data) {
-  exercise = [];
+  const exercise = [];
   data.forEach(function (element) {
     if (element.trim() === '') {
       return;
     }
 
-    lineType = typeExercise;
+    let lineType = typeExercise;
     if (element.charAt(0) === '-') {
       lineType = typePause;
     }
 
-    splitData = element.split(';');
+    const splitData = element.split(';');
 
     exercise.push({
       type: lineType,
